@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      padding-top: 20px;
+      background-color: #f8f9fa;
+    }
+    .tribe-card {
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+      margin-bottom: 20px;
+    }
+    .tribe-card:hover {
+      transform: translateY(-5px);
+    }
+    .tribe-header {
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      padding: 15px;
+      color: white;
+      font-weight: bold;
+    }
+    .orange { background-color: #FF8C00; }
+    .green { background-color: #2E8B57; }
+    .yellow { background-color: #FFD700; }
+    .gold { background-color: #DAA520; }
+    .resurrection { background-color: #8A2BE2; }
+    .red { background-color: #DC143C; }
+    .blue { background-color: #1E90FF; }
+    .purple { background-color: #8A2BE2; }
+    .pink { background-color: #FF69B4; }
+    .silver { background-color: #C0C0C0; }
+    .aqua { background-color: #00FFFF; }
+    .tribe-body {
+      padding: 15px;
+      background-color: white;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+    .player-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 5px;
+      background-color: #f8f9fa;
+    }
+    .player-row:hover {
+      background-color: #e9ecef;
+    }
+    .player-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      object-fit: cover;
+    }
+    .refresh-btn {
+      margin-right: 10px;
+    }
+    .nav-tabs .nav-link {
+      font-weight: bold;
+    }
+    .stats-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+    .last-updated {
+      color: #6c757d;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="mb-4">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light rounded mb-4">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="/">CTG Breakout Scoreboard</a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+              <li class="nav-item">
+                <a class="nav-link <%= activeTab === 'averages' ? 'active' : '' %>" href="/">Tribe Averages</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle <%= activeTab === 'tribe' ? 'active' : '' %>" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Tribes
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <% if (typeof tribeAverages !== 'undefined') { %>
+                    <% tribeAverages.forEach(tribe => { %>
+                      <li><a class="dropdown-item" href="/tribe/<%= tribe.tribe %>"><%= tribe.tribe.charAt(0).toUpperCase() + tribe.tribe.slice(1) %></a></li>
+                    <% }); %>
+                  <% } %>
+                </ul>
+              </li>
+            </ul>
+            <div class="d-flex align-items-center">
+              <button id="refreshBtn" class="btn btn-primary btn-sm refresh-btn">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+              </button>
+              <span id="lastUpdated" class="last-updated">Last updated: <span id="lastUpdateTime"></span></span>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+  </div>
+</body>
+</html>

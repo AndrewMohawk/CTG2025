@@ -1,0 +1,23 @@
+{
+  "name": "ctg-breakout",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "setup": "npm install",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "axios": "^1.6.7",
+    "cors": "^2.8.5",
+    "ejs": "^3.1.9",
+    "express": "^4.18.3",
+    "moment": "^2.30.1",
+    "node-fetch": "^3.3.2"
+  }
+}

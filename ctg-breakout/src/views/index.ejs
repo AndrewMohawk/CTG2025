@@ -1,0 +1,213 @@
+<%- include('partials/header') %>
+
+<div class="card shadow-sm mb-5">
+  <div class="card-header bg-primary text-white">
+    <div class="d-flex justify-content-between align-items-center">
+      <h3 class="m-0">Tribe Rankings</h3>
+      <div>
+        <span class="badge bg-light text-dark">
+          Sort by: <span id="currentSort">Average</span>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-striped mb-0" id="tribeTable">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Rank</th>
+            <th>Tribe</th>
+            <th class="text-center sortable-column" data-sort="average">Average Score <i class="fas fa-sort"></i></th>
+            <th class="text-center sortable-column" data-sort="active" data-bs-toggle="tooltip" title="Average excluding zero-score players">Active Avg <i class="fas fa-sort"></i></th>
+            <th class="text-center sortable-column" data-sort="total">Total Score <i class="fas fa-sort"></i></th>
+            <th class="text-center sortable-column" data-sort="players">Players <i class="fas fa-sort"></i></th>
+            <th class="text-center sortable-column" data-sort="maxscore" data-bs-toggle="tooltip" title="Players with max score (250)">Max Score <i class="fas fa-sort"></i></th>
+            <th class="text-center sortable-column" data-sort="zero">Zero Scores <i class="fas fa-sort"></i></th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tribeAverages.forEach((tribe, index) => { %>
+            <tr data-average="<%= tribe.averageScore %>" 
+                data-active="<%= tribe.activeAverageScore %>" 
+                data-total="<%= tribe.totalScore %>" 
+                data-players="<%= tribe.totalPlayers %>" 
+                data-maxscore="<%= tribe.maxScorePlayers || 0 %>"
+                data-zero="<%= tribe.zeroScorePlayers %>">
+              <td class="ps-3 rank-column">
+                <span class="fw-bold"><%= index + 1 %></span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <span class="badge <%= tribe.tribe %> text-white me-2" style="width: 20px; height: 20px;">&nbsp;</span>
+                  <span class="fw-bold"><%= tribe.tribe.charAt(0).toUpperCase() + tribe.tribe.slice(1) %></span>
+                </div>
+              </td>
+              <td class="text-center fw-bold fs-5"><%= tribe.averageScore %></td>
+              <td class="text-center">
+                <% if (tribe.activeAverageScore > tribe.averageScore) { %>
+                  <span class="text-success fw-bold"><%= tribe.activeAverageScore %></span>
+                  <small class="text-success">(+<%= tribe.activeAverageScore - tribe.averageScore %>)</small>
+                <% } else { %>
+                  <%= tribe.activeAverageScore %>
+                <% } %>
+              </td>
+              <td class="text-center"><%= tribe.totalScore.toLocaleString() %></td>
+              <td class="text-center"><%= tribe.totalPlayers %> <small class="text-muted">(<%= tribe.activePlayers %> active)</small></td>
+              <td class="text-center">
+                <% if ((tribe.maxScorePlayers || 0) > 0) { %>
+                  <span class="badge bg-success"><%= tribe.maxScorePlayers %></span>
+                  <small class="d-block text-muted">(<%= Math.round(((tribe.maxScorePlayers || 0) / tribe.totalPlayers) * 100) %>%)</small>
+                <% } else { %>
+                  <span class="badge bg-secondary">0</span>
+                <% } %>
+              </td>
+              <td class="text-center">
+                <% if (tribe.zeroScorePlayers > 0) { %>
+                  <span class="badge bg-warning text-dark"><%= tribe.zeroScorePlayers %></span>
+                  <small class="d-block text-muted">(<%= Math.round((tribe.zeroScorePlayers / tribe.totalPlayers) * 100) %>%)</small>
+                <% } else { %>
+                  <span class="badge bg-success">0</span>
+                <% } %>
+              </td>
+              <td class="text-end pe-3">
+                <a href="/tribe/<%= tribe.tribe %>" class="btn btn-sm btn-outline-primary">View Players</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-6 offset-md-3">
+    <div class="card shadow-sm">
+      <div class="card-header bg-info text-white">
+        <h4 class="m-0">Scoreboard Summary</h4>
+      </div>
+      <div class="card-body">
+        <p class="mb-2">Total tribes: <strong><%= tribeAverages.length %></strong></p>
+        <p class="mb-2">Leading tribe: <strong><%= tribeAverages[0].tribe.charAt(0).toUpperCase() + tribeAverages[0].tribe.slice(1) %></strong> with average score of <strong><%= tribeAverages[0].averageScore %></strong></p>
+        <% 
+          // Find tribe with highest active average
+          let maxActiveAvg = 0;
+          let maxActiveAvgTribe = '';
+          tribeAverages.forEach(tribe => {
+            if (tribe.activeAverageScore > maxActiveAvg) {
+              maxActiveAvg = tribe.activeAverageScore;
+              maxActiveAvgTribe = tribe.tribe;
+            }
+          });
+
+          // Calculate total zero score players
+          let totalZeroScorePlayers = 0;
+          let totalPlayers = 0;
+          let totalMaxScorePlayers = 0;
+          tribeAverages.forEach(tribe => {
+            totalZeroScorePlayers += tribe.zeroScorePlayers;
+            totalPlayers += tribe.totalPlayers;
+            totalMaxScorePlayers += (tribe.maxScorePlayers || 0);
+          });
+          const zeroScorePercentage = Math.round((totalZeroScorePlayers / totalPlayers) * 100);
+          const maxScorePercentage = Math.round((totalMaxScorePlayers / totalPlayers) * 100);
+        %>
+        <% if (maxActiveAvgTribe) { %>
+          <p class="mb-2">Best active players: <strong><%= maxActiveAvgTribe.charAt(0).toUpperCase() + maxActiveAvgTribe.slice(1) %></strong> with active average of <strong><%= maxActiveAvg %></strong></p>
+        <% } %>
+        <p class="mb-2">Players with max score (250): <strong><%= totalMaxScorePlayers %></strong> (<%= maxScorePercentage %>% of all players)</p>
+        <p class="mb-2">Total zero score players: <strong><%= totalZeroScorePlayers %></strong> (<%= zeroScorePercentage %>% of all players)</p>
+        <p class="mb-2 text-muted"><i class="fas fa-info-circle"></i> Note: Eliminated players are excluded from all statistics.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set current time for last updated
+    const timeElement = document.getElementById('lastUpdateTime');
+    if (timeElement) {
+      timeElement.textContent = new Date().toLocaleTimeString();
+    }
+    
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Sorting functionality
+    const tribeTable = document.getElementById('tribeTable');
+    const tbody = tribeTable.querySelector('tbody');
+    const currentSortSpan = document.getElementById('currentSort');
+    let currentSortColumn = 'average'; // Default sort
+    let sortAscending = false;
+    
+    function sortTable(sortBy, ascending = false) {
+      // Update sort direction indicators
+      document.querySelectorAll('.sortable-column').forEach(column => {
+        const icon = column.querySelector('i');
+        if (column.dataset.sort === sortBy) {
+          icon.className = ascending ? 'fas fa-sort-up' : 'fas fa-sort-down';
+        } else {
+          icon.className = 'fas fa-sort';
+        }
+      });
+      
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      
+      rows.sort((a, b) => {
+        const aValue = parseInt(a.dataset[sortBy], 10);
+        const bValue = parseInt(b.dataset[sortBy], 10);
+        return ascending ? aValue - bValue : bValue - aValue;
+      });
+      
+      // Clear table and add sorted rows
+      while (tbody.firstChild) {
+        tbody.removeChild(tbody.firstChild);
+      }
+      
+      rows.forEach((row, index) => {
+        row.querySelector('.rank-column span').textContent = index + 1;
+        tbody.appendChild(row);
+      });
+    }
+    
+    // Initialize with default sort
+    sortTable(currentSortColumn, sortAscending);
+    
+    // Add click event listeners to sortable columns
+    document.querySelectorAll('.sortable-column').forEach(column => {
+      column.addEventListener('click', function() {
+        const sortBy = this.dataset.sort;
+        
+        // If clicking the same column, toggle sort direction
+        if (sortBy === currentSortColumn) {
+          sortAscending = !sortAscending;
+        } else {
+          currentSortColumn = sortBy;
+          sortAscending = sortBy === 'zero'; // Default ascending for zero scores, descending for others
+        }
+        
+        // Update current sort indicator
+        let sortText = '';
+        switch(sortBy) {
+          case 'average': sortText = 'Average Score'; break;
+          case 'active': sortText = 'Active Average'; break;
+          case 'total': sortText = 'Total Score'; break;
+          case 'players': sortText = 'Total Players'; break;
+          case 'maxscore': sortText = 'Max Score Players'; break;
+          case 'zero': sortText = 'Zero Score Players'; break;
+        }
+        currentSortSpan.textContent = sortText;
+        
+        sortTable(sortBy, sortAscending);
+      });
+    });
+  });
+</script>
+
+<%- include('partials/footer') %>

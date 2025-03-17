@@ -1,0 +1,34 @@
+version: '3'
+
+services:
+  ctg-breakout:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ctg-breakout
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      # Don't mount node_modules to avoid conflicts
+      - /app/node_modules
+    networks:
+      - traefik-v3-public
+    labels:
+      - "traefik.enable=true"
+      # HTTPS configuration
+      - "traefik.http.routers.ctg-breakout.entrypoints=websecure"
+      - "traefik.http.routers.ctg-breakout.rule=Host(`ctg-breakout.andrewmohawk.xyz`)"
+      - "traefik.http.routers.ctg-breakout.tls=true"
+      - "traefik.http.routers.ctg-breakout.tls.certresolver=andromeda"
+      - "traefik.http.services.ctg-breakout.loadbalancer.server.port=3000"
+
+networks:
+  traefik-v3-public:
+    external: true

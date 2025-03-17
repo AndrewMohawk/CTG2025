@@ -1,0 +1,185 @@
+<%- include('partials/header') %>
+
+<h1 class="text-center mb-4">
+  <span class="badge <%= tribeName %> text-white"><%= tribeName.charAt(0).toUpperCase() + tribeName.slice(1) %> Tribe</span>
+</h1>
+
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header <%= tribeName %>">
+        <h5 class="card-title text-white m-0">Tribe Stats</h5>
+      </div>
+      <div class="card-body">
+        <div class="row text-center">
+          <div class="col">
+            <h6>Average Score</h6>
+            <div class="stats-value"><%= tribeAverage.averageScore %></div>
+          </div>
+          <div class="col">
+            <h6 data-bs-toggle="tooltip" title="Average excluding zero-score players">Active Avg</h6>
+            <div class="stats-value">
+              <% if (tribeAverage.activeAverageScore > tribeAverage.averageScore) { %>
+                <span class="text-success"><%= tribeAverage.activeAverageScore %></span>
+                <small class="text-success d-block">(+<%= tribeAverage.activeAverageScore - tribeAverage.averageScore %>)</small>
+              <% } else { %>
+                <%= tribeAverage.activeAverageScore %>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <div class="row text-center mt-3">
+          <div class="col">
+            <h6>Players</h6>
+            <div class="stats-value">
+              <%= tribeAverage.totalPlayers %>
+              <small class="text-muted d-block">(<%= tribeAverage.activePlayers %> active)</small>
+            </div>
+          </div>
+          <div class="col">
+            <h6>Zero Scores</h6>
+            <div class="stats-value">
+              <% if (tribeAverage.zeroScorePlayers > 0) { %>
+                <span class="text-warning"><%= tribeAverage.zeroScorePlayers %></span>
+                <small class="text-muted d-block">(<%= Math.round((tribeAverage.zeroScorePlayers / tribeAverage.totalPlayers) * 100) %>%)</small>
+              <% } else { %>
+                <span class="text-success">0</span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <div class="row text-center mt-3">
+          <div class="col">
+            <h6>Total Score</h6>
+            <div class="stats-value"><%= tribeAverage.totalScore.toLocaleString() %></div>
+          </div>
+          <div class="col">
+            <h6>Participation</h6>
+            <div class="stats-value">
+              <%= Math.round((tribeAverage.activePlayers / tribeAverage.totalPlayers) * 100) %>%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header bg-secondary text-white">
+        <h5 class="card-title m-0">Player Status</h5>
+      </div>
+      <div class="card-body">
+        <div class="progress mb-3" style="height: 30px;">
+          <div class="progress-bar bg-success" role="progressbar" style="width: <%= Math.round((tribeAverage.activePlayers / tribeAverage.totalPlayers) * 100) %>%;" 
+            aria-valuenow="<%= tribeAverage.activePlayers %>" aria-valuemin="0" aria-valuemax="<%= tribeAverage.totalPlayers %>">
+            <%= tribeAverage.activePlayers %> Active
+          </div>
+          <div class="progress-bar bg-warning" role="progressbar" style="width: <%= Math.round((tribeAverage.zeroScorePlayers / tribeAverage.totalPlayers) * 100) %>%;" 
+            aria-valuenow="<%= tribeAverage.zeroScorePlayers %>" aria-valuemin="0" aria-valuemax="<%= tribeAverage.totalPlayers %>">
+            <%= tribeAverage.zeroScorePlayers %> Zero
+          </div>
+        </div>
+        <div class="d-flex justify-content-between small">
+          <span><i class="fas fa-circle text-success"></i> Active Players</span>
+          <span><i class="fas fa-circle text-warning"></i> Zero Score</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header <%= tribeName %>">
+        <h5 class="card-title text-white m-0">Player Rankings</h5>
+      </div>
+      <div class="card-body">
+        <% if (tribeData && tribeData.length > 0) { %>
+          <div class="mb-3 d-flex justify-content-between align-items-center">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="hideZeroScores">
+              <label class="form-check-label" for="hideZeroScores">Hide zero-score players</label>
+            </div>
+            <div>
+              <span class="badge bg-secondary me-2">Total: <%= tribeData.length %></span>
+              <span class="badge bg-success me-2">Active: <%= tribeAverage.activePlayers %></span>
+              <span class="badge bg-warning text-dark">Zero: <%= tribeAverage.zeroScorePlayers %></span>
+            </div>
+          </div>
+          <div class="alert alert-info py-1 small mb-3">
+            <i class="fas fa-info-circle"></i> Eliminated players are excluded from all statistics.
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player</th>
+                  <th>Score</th>
+                  <th>Achieved At</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% tribeData.forEach((player, index) => { %>
+                  <tr<% if (player.highScore === 0 || player.highScore === null) { %> class="table-warning zero-score-row"<% } %>>
+                    <td><%= index + 1 %></td>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <% if (player.profileImageUrl) { %>
+                          <img src="<%= player.profileImageUrl %>" alt="<%= player.userName %>" class="player-img me-2">
+                        <% } else { %>
+                          <div class="player-img me-2 bg-secondary d-flex align-items-center justify-content-center text-white">
+                            <i class="fas fa-user"></i>
+                          </div>
+                        <% } %>
+                        <%= player.userName || player.playerAddress %>
+                        <% if (player.eliminated) { %>
+                          <span class="badge bg-danger ms-2">Eliminated</span>
+                        <% } %>
+                        <% if (player.disqualified) { %>
+                          <span class="badge bg-warning ms-2">DQ</span>
+                        <% } %>
+                        <% if (player.highScore === 0 || player.highScore === null) { %>
+                          <span class="badge bg-warning text-dark ms-2">Zero Score</span>
+                        <% } %>
+                      </div>
+                    </td>
+                    <td><%= player.highScore || 0 %></td>
+                    <td><%= player.highScoreAchievedAt ? new Date(player.highScoreAchievedAt).toLocaleString() : 'N/A' %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="alert alert-info">No players found in this tribe.</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center">
+  <a href="/" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left"></i> Back to Tribe Averages
+  </a>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Toggle zero-score players
+    const hideZeroScoresCheckbox = document.getElementById('hideZeroScores');
+    if (hideZeroScoresCheckbox) {
+      hideZeroScoresCheckbox.addEventListener('change', function() {
+        const zeroScoreRows = document.querySelectorAll('.zero-score-row');
+        zeroScoreRows.forEach(row => {
+          row.style.display = this.checked ? 'none' : '';
+        });
+      });
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>

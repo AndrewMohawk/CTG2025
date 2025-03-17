@@ -1,0 +1,33 @@
+version: '3'
+
+services:
+  ctg-atrisk:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    container_name: ctg-atrisk-production
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=https://www.cryptothegame.com
+      - HOSTNAME=0.0.0.0
+      - PORT=3000
+    networks:
+      - traefik-v3-public
+    labels:
+      - "traefik.enable=true"
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.ctg-atrisk-prod-http.entrypoints=web"
+      - "traefik.http.routers.ctg-atrisk-prod-http.rule=Host(`ctg-atrisk.andrewmohawk.xyz`)"
+      - "traefik.http.routers.ctg-atrisk-prod-http.middlewares=ctg-atrisk-prod-https"
+      - "traefik.http.middlewares.ctg-atrisk-prod-https.redirectscheme.scheme=https"
+      # HTTPS configuration
+      - "traefik.http.routers.ctg-atrisk-prod.entrypoints=websecure"
+      - "traefik.http.routers.ctg-atrisk-prod.rule=Host(`ctg-atrisk.andrewmohawk.xyz`)"
+      - "traefik.http.routers.ctg-atrisk-prod.tls=true"
+      - "traefik.http.routers.ctg-atrisk-prod.tls.certresolver=andromeda"
+      - "traefik.http.services.ctg-atrisk-prod.loadbalancer.server.port=3000"
+
+networks:
+  traefik-v3-public:
+    external: true 

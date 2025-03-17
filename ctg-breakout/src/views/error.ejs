@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+          <h2 class="m-0"><i class="fas fa-exclamation-triangle"></i> Error</h2>
+        </div>
+        <div class="card-body">
+          <h3><%= message %></h3>
+          <% if (error && error.stack) { %>
+            <div class="mt-4">
+              <h4>Details:</h4>
+              <pre class="bg-light p-3 rounded"><%= error.stack %></pre>
+            </div>
+          <% } %>
+          <div class="mt-4">
+            <a href="/" class="btn btn-primary">Go Home</a>
+            <button class="btn btn-secondary ms-2" onclick="window.location.reload()">Try Again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %> 
